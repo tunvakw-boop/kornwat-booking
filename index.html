@@ -1287,9 +1287,10 @@ function openPrintWindow(voucherHTML){
   overlay.style.display='block';
   document.body.style.overflow='hidden';
   fitA4();
+  refitOnImages(overlay,fitA4);
   // auto print on desktop
   if(!isMobile()){
-    setTimeout(function(){window.print();},400);
+    setTimeout(function(){fitA4();window.print();},600);
   }
 }
 // ปรับขนาดตัวอักษร/ระยะห่างให้เนื้อหาเต็มหน้า A4 พอดี 1 หน้า (ไม่ล้นไปหน้า 2)
@@ -1301,13 +1302,23 @@ function fitA4Sheet(sheet){
   for(var i=0;i<4;i++){
     var cs=win.getComputedStyle(sheet);
     var pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
-    var avail=1123-pad;
+    var avail=1123-pad-2; // เผื่อ 2px กันปัดเศษทศนิยม
     var contentH=sheet.scrollHeight-pad;
     if(contentH<=avail)break;
     f=Math.max(.45,f*avail/contentH);
     sheet.style.setProperty('--a4f',f.toFixed(4));
   }
   return f;
+}
+
+// รูป (โลโก้) โหลดแบบ async — พอโหลดเสร็จความสูงเปลี่ยน ต้องคำนวณใหม่
+function refitOnImages(root,cb){
+  var imgs=root.querySelectorAll('img');
+  for(var i=0;i<imgs.length;i++){
+    if(imgs[i].complete)continue;
+    imgs[i].addEventListener('load',cb);
+    imgs[i].addEventListener('error',cb);
+  }
 }
 
 // ย่อหน้ากระดาษ A4 ให้พอดีจอตอนพรีวิว (ตอนพิมพ์จริงใช้ขนาดเต็ม A4)
