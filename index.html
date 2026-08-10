@@ -1297,13 +1297,17 @@ function openPrintWindow(voucherHTML){
 function fitA4Sheet(sheet){
   if(!sheet)return 1;
   var win=sheet.ownerDocument.defaultView||window;
+  var inner=sheet.querySelector('.voucher');
+  if(!inner)return 1;
   var f=1;
   sheet.style.setProperty('--a4f','1');
-  for(var i=0;i<4;i++){
+  for(var i=0;i<6;i++){
     var cs=win.getComputedStyle(sheet);
     var pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
     var avail=1123-pad-2; // เผื่อ 2px กันปัดเศษทศนิยม
-    var contentH=sheet.scrollHeight-pad;
+    // วัดจาก .voucher ตรงๆ (offsetHeight ไม่โดน transform ตอนย่อพรีวิว
+    // และไม่พลาดส่วนที่ล้นออกนอกกล่องแบบ sheet.scrollHeight)
+    var contentH=inner.offsetHeight;
     if(contentH<=avail)break;
     f=Math.max(.45,f*avail/contentH);
     sheet.style.setProperty('--a4f',f.toFixed(4));
