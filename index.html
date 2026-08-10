@@ -179,10 +179,52 @@ body{font-family:"Noto Sans Thai","Sarabun",sans-serif;background:var(--body-bg)
 .hist-item.is-inhouse{border-left:4px solid #1565C0;background:#F0F7FF}
 .hstatus.inhouse{background:#E3F2FD;color:#0D47A1;border:1px solid #64B5F6}
 .hist-item.is-checkedout{opacity:.7}
+/* ===== A4 SHEET — ใบยืนยันเต็มหน้ากระดาษ A4 (ใช้ทั้ง PDF / พิมพ์ / export รูป) ===== */
+.print-body{padding:10px;overflow:hidden}
+/* --a4f = ตัวคูณขนาด ปรับอัตโนมัติด้วย fitA4Sheet() ให้พอดี 1 หน้า A4 พอดีเป๊ะ */
+.a4-sheet{--a4f:1;width:794px;min-height:1123px;margin:0 auto;background:#fff;padding:12mm 10mm;display:flex;flex-direction:column;transform-origin:top left;box-shadow:0 2px 12px rgba(100,60,0,.18)}
+.a4-sheet .voucher{width:100%;padding:0;font-size:calc(20px*var(--a4f));flex:1;display:flex;flex-direction:column}
+.a4-sheet .v-header{margin-bottom:calc(22px*var(--a4f));padding-bottom:calc(18px*var(--a4f));border-bottom-width:3px}
+.a4-sheet .v-logo{max-height:calc(104px*var(--a4f));max-width:calc(290px*var(--a4f));margin-bottom:calc(10px*var(--a4f))}
+.a4-sheet .v-resort{font-size:calc(26px*var(--a4f))}
+.a4-sheet .v-addr{font-size:calc(16px*var(--a4f));margin-top:calc(5px*var(--a4f));line-height:1.55}
+.a4-sheet .v-titlebar{padding:calc(13px*var(--a4f)) calc(22px*var(--a4f));margin-bottom:calc(22px*var(--a4f));border-radius:8px}
+.a4-sheet .v-bid-label{font-size:calc(14px*var(--a4f))}
+.a4-sheet .v-bid-val{font-size:calc(22px*var(--a4f))}
+.a4-sheet .v-prepaid{font-size:calc(16px*var(--a4f));padding:calc(7px*var(--a4f)) calc(20px*var(--a4f));border-radius:18px}
+.a4-sheet .v-info{margin-bottom:calc(22px*var(--a4f))}
+.a4-sheet .v-info td{padding:calc(7px*var(--a4f)) calc(10px*var(--a4f));font-size:calc(19px*var(--a4f))}
+.a4-sheet .v-info .lbl{font-size:calc(17px*var(--a4f))}
+.a4-sheet .v-info .val.big{font-size:calc(23px*var(--a4f))}
+.a4-sheet .v-table{font-size:calc(18px*var(--a4f));margin-bottom:calc(20px*var(--a4f))}
+.a4-sheet .v-table thead th{padding:calc(11px*var(--a4f)) calc(12px*var(--a4f))!important;font-size:calc(17px*var(--a4f))}
+.a4-sheet .v-table tbody td{padding:calc(10px*var(--a4f)) calc(12px*var(--a4f))!important;font-size:calc(18px*var(--a4f))}
+.a4-sheet .v-summary{margin-bottom:calc(20px*var(--a4f));border-width:2px;border-radius:10px}
+.a4-sheet .v-srow{font-size:calc(19px*var(--a4f));padding:calc(10px*var(--a4f)) calc(20px*var(--a4f))}
+.a4-sheet .v-srow.total{font-size:calc(20px*var(--a4f))}
+.a4-sheet .v-srow.bal{font-size:calc(22px*var(--a4f))}
+.a4-sheet .v-srow.paid{font-size:calc(17px*var(--a4f))}
+.a4-sheet .v-srow.words{font-size:calc(15px*var(--a4f));padding:calc(3px*var(--a4f)) calc(20px*var(--a4f)) calc(9px*var(--a4f))}
+.a4-sheet .v-occ{gap:calc(14px*var(--a4f));margin-bottom:calc(18px*var(--a4f))}
+.a4-sheet .v-occ-box{padding:calc(9px*var(--a4f)) calc(10px*var(--a4f));border-radius:9px}
+.a4-sheet .v-occ-box .num{font-size:calc(26px*var(--a4f))}
+.a4-sheet .v-occ-box .lbl{font-size:calc(16px*var(--a4f))}
+.a4-sheet .v-benefit{font-size:calc(19px*var(--a4f));padding:calc(13px*var(--a4f)) calc(20px*var(--a4f));margin-bottom:calc(18px*var(--a4f));border-radius:10px}
+.a4-sheet .v-conditions{font-size:calc(17px*var(--a4f));padding:calc(15px*var(--a4f)) calc(20px*var(--a4f));line-height:1.95;margin-bottom:calc(18px*var(--a4f));border-radius:10px}
+.a4-sheet .v-conditions .ctitle{margin-bottom:calc(6px*var(--a4f))}
+.a4-sheet .v-footer{font-size:calc(19px*var(--a4f));padding-top:calc(18px*var(--a4f));margin-top:auto;border-top-width:2px}
+.a4-sheet .v-footer .staff{font-size:calc(19px*var(--a4f))}
+.a4-sheet .v-footer .thanks{font-size:calc(23px*var(--a4f));margin-top:calc(5px*var(--a4f))}
+.a4-sheet .v-table,.a4-sheet .v-summary,.a4-sheet .v-conditions,.a4-sheet .v-footer{page-break-inside:avoid;break-inside:avoid}
+
+@page{size:A4 portrait;margin:10mm}
 @media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important;overflow:visible!important;min-height:0!important}
   body > *:not(#printOverlay){display:none!important}
-  #printOverlay{display:block!important;position:static!important;overflow:visible!important}
+  #printOverlay{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;height:auto!important;background:#fff!important}
   #printOverlay > div:first-child{display:none!important}
+  #printOverlay .print-body{width:auto!important;max-width:none!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important}
+  .a4-sheet{width:100%!important;min-height:270mm!important;margin:0!important;padding:0!important;box-shadow:none!important;transform:none!important}
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
 @media print_legacy{
@@ -365,7 +407,7 @@ body{font-family:"Noto Sans Thai","Sarabun",sans-serif;background:var(--body-bg)
     <button class="tool-btn new" onclick="newBooking()">✚ ใหม่</button>
     <button class="tool-btn primary" onclick="exportPDF()">📄 PDF</button>
     <button class="tool-btn" onclick="exportImage()">🖼 รูป</button>
-    <button class="tool-btn" onclick="window.print()">🖨</button>
+    <button class="tool-btn" onclick="exportPDF()">🖨</button>
   </div>
   <div id="mobileHint" style="display:none;background:#FFF8E1;padding:8px 14px;font-size:12px;color:#7a5c00;text-align:center;border-bottom:1px solid #ffe082">
     📱 <strong>PDF:</strong> กดพิมพ์ → บันทึกเป็น PDF &nbsp;|&nbsp; <strong>รูป:</strong> กดแชร์/บันทึก
@@ -875,19 +917,20 @@ async function exportImage(){
     var LOGO='LOGO_SRC_PLACEHOLDER';
     var fullPage='<!DOCTYPE html><html><head>'
       +'<meta charset="UTF-8">'
-      +'<meta name="viewport" content="width=480">'
+      +'<meta name="viewport" content="width=794">'
       +'<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">'
       +'<style>'
       +'*{box-sizing:border-box;margin:0;padding:0}'
-      +'body{font-family:\'Noto Sans Thai\',\'Sarabun\',sans-serif;background:#fff;width:480px;padding:0}'
+      +'body{font-family:\'Noto Sans Thai\',\'Sarabun\',sans-serif;background:#fff;width:794px;padding:0}'
       +Array.from(document.styleSheets).map(function(s){try{return Array.from(s.cssRules).map(function(r){return r.cssText;}).join(' ');}catch(e){return '';}}).join(' ')
+      +'.a4-sheet{box-shadow:none!important;margin:0!important}'
       +'</style></head><body>'
-      +'<div style="width:480px;background:#fff">'+vHTML+'</div>'
+      +'<div class="a4-sheet">'+vHTML+'</div>'
       +'</body></html>';
 
     // render ใน iframe
     var iframe=document.createElement('iframe');
-    iframe.style.cssText='position:fixed;left:-9999px;top:0;width:480px;border:none;visibility:hidden';
+    iframe.style.cssText='position:fixed;left:-9999px;top:0;width:794px;border:none;visibility:hidden';
     iframe.setAttribute('scrolling','no');
     document.body.appendChild(iframe);
 
@@ -895,15 +938,16 @@ async function exportImage(){
       try{
         var iDoc=iframe.contentDocument||iframe.contentWindow.document;
         var body=iDoc.body;
-        var h=body.scrollHeight;
+        fitA4Sheet(iDoc.querySelector('.a4-sheet')); // ให้พอดีหน้า A4 หน้าเดียว
+        var h=Math.max(body.scrollHeight,1123); // อย่างน้อยเต็มหน้า A4
         iframe.style.height=h+'px';
 
         // html2canvas ไม่ได้โหลด — ใช้ print overlay แทน
         // แต่ถ้ามีโหลดไว้ก็ใช้
         if(typeof html2canvas!=='undefined'){
           html2canvas(body,{
-            scale:2,backgroundColor:'#fff',
-            width:480,height:h,
+            scale:3,backgroundColor:'#fff', // 794*3 = 2382px ≈ 288 DPI บนกระดาษ A4
+            width:794,height:h,
             useCORS:true,allowTaint:true,logging:false
           }).then(function(canvas){
             document.body.removeChild(iframe);
@@ -1239,14 +1283,53 @@ function openPrintWindow(voucherHTML){
       '<span>📄 กด Ctrl+P เพื่อพิมพ์หรือบันทึก PDF</span>'+
       '<button onclick="closePrintOverlay()" style="background:#3D2100;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:13px;cursor:pointer">✕ ปิด</button>'+
      '</div>';
-  overlay.innerHTML=hint+'<div style="max-width:480px;margin:0 auto;padding:12px">'+voucherHTML+'</div>';
+  overlay.innerHTML=hint+'<div class="print-body"><div class="a4-sheet" id="a4Sheet">'+voucherHTML+'</div></div>';
   overlay.style.display='block';
   document.body.style.overflow='hidden';
+  fitA4();
   // auto print on desktop
   if(!isMobile()){
     setTimeout(function(){window.print();},400);
   }
 }
+// ปรับขนาดตัวอักษร/ระยะห่างให้เนื้อหาเต็มหน้า A4 พอดี 1 หน้า (ไม่ล้นไปหน้า 2)
+function fitA4Sheet(sheet){
+  if(!sheet)return 1;
+  var win=sheet.ownerDocument.defaultView||window;
+  var f=1;
+  sheet.style.setProperty('--a4f','1');
+  for(var i=0;i<4;i++){
+    var cs=win.getComputedStyle(sheet);
+    var pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+    var avail=1123-pad;
+    var contentH=sheet.scrollHeight-pad;
+    if(contentH<=avail)break;
+    f=Math.max(.45,f*avail/contentH);
+    sheet.style.setProperty('--a4f',f.toFixed(4));
+  }
+  return f;
+}
+
+// ย่อหน้ากระดาษ A4 ให้พอดีจอตอนพรีวิว (ตอนพิมพ์จริงใช้ขนาดเต็ม A4)
+function fitA4(){
+  var sheet=document.getElementById('a4Sheet');
+  if(!sheet)return;
+  fitA4Sheet(sheet);
+  var pb=sheet.parentNode;
+  var avail=pb.clientWidth-20;
+  var s=Math.min(1,avail/794);
+  if(s<1){
+    sheet.style.transform='scale('+s+')';
+    pb.style.height=(sheet.offsetHeight*s+20)+'px';
+  } else {
+    sheet.style.transform='none';
+    pb.style.height='auto';
+  }
+}
+window.addEventListener('resize',function(){
+  var o=document.getElementById('printOverlay');
+  if(o&&o.style.display==='block')fitA4();
+});
 function closePrintOverlay(){
   var o=document.getElementById('printOverlay');
   if(o){o.style.display='none';}
