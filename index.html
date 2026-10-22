@@ -62,6 +62,11 @@ body{font-family:"Noto Sans Thai","Sarabun",sans-serif;background:var(--body-bg)
 .room-row-grid input{text-align:center}
 .room-row-grid select:focus,.room-row-grid input:focus{border-color:var(--brand3)}
 .del-btn{width:32px;height:32px;border-radius:7px;border:1.5px solid #f0c0bc;background:#fff8f7;color:#c0392b;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* ช่องพิมพ์ชื่อรายการเอง (เสริมเตียง / แชร์เตียง ฯลฯ) */
+.type-cell{display:flex;gap:4px;min-width:0}
+.type-cell input{flex:1;min-width:0;font-size:13px;padding:7px 8px;border:1.5px solid var(--brand3);border-radius:7px;font-family:inherit;color:var(--dark);font-weight:600;outline:none;background:#FFFDF8}
+.type-cell input:focus{box-shadow:0 0 0 3px rgba(222,184,135,.25)}
+.type-back{width:28px;flex-shrink:0;border:1.5px solid var(--border);border-radius:7px;background:#fff;color:var(--gray);font-size:13px;cursor:pointer;font-family:inherit}
 .add-btn{margin-top:10px;width:100%;padding:9px;border:1.5px dashed var(--brand3);border-radius:8px;background:var(--brand-light);color:var(--brand-text);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
 
 /* TOTAL */
@@ -784,17 +789,57 @@ function updateRoom(id,key,val){
   if(r)r[key]=(key==='qty'||key==='price')?parseFloat(val)||0:val;
   calcAll();
 }
+function escAttr(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;')
+    .replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+// แถวนี้เป็นรายการพิมพ์เองไหม — ถ้าชื่อไม่อยู่ในลิสต์ (เช่น โหลดของเก่าที่พิมพ์เอง) ก็นับเป็นพิมพ์เอง
+function isCustomRow(r){
+  return !!r.custom || (!!r.type && ROOM_TYPES.indexOf(r.type)===-1);
+}
+// เลือกจาก dropdown — ถ้าเลือก "พิมพ์เอง" ให้สลับช่องเป็นช่องพิมพ์
+function pickRoomType(id,val){
+  const r=rooms.find(x=>x.id===id);
+  if(!r)return;
+  if(val==='__custom__'){
+    r.custom=true;r.type='';
+    renderRooms();
+    const el=document.getElementById('rtype_'+id);
+    if(el)el.focus();
+  } else {
+    r.custom=false;r.type=val;
+    calcAll();
+  }
+}
+// กลับไปเลือกจากรายการห้องมาตรฐาน
+function useRoomList(id){
+  const r=rooms.find(x=>x.id===id);
+  if(!r)return;
+  r.custom=false;r.type='';
+  renderRooms();
+}
 function renderRooms(){
-  document.getElementById('roomList').innerHTML=rooms.map(r=>`
+  document.getElementById('roomList').innerHTML=rooms.map(r=>{
+    const picker=isCustomRow(r)
+      ? `<div class="type-cell">
+           <input type="text" id="rtype_${r.id}" value="${escAttr(r.type)}" maxlength="60"
+             placeholder="${lang==='th'?'เช่น เสริมเตียง':'e.g. Extra bed'}"
+             oninput="updateRoom(${r.id},'type',this.value)">
+           <button class="type-back" title="${lang==='th'?'เลือกจากรายการห้อง':'Pick from list'}" onclick="useRoomList(${r.id})">☰</button>
+         </div>`
+      : `<select onchange="pickRoomType(${r.id},this.value)">
+           <option value="">${lang==='th'?'-- เลือก --':'-- Select --'}</option>
+           ${ROOM_TYPES.map(rt=>`<option value="${rt}"${r.type===rt?' selected':''}>${rt}</option>`).join('')}
+           <option value="__custom__">${lang==='th'?'✏️ พิมพ์เอง...':'✏️ Custom...'}</option>
+         </select>`;
+    return `
     <div class="room-row-grid">
-      <select onchange="updateRoom(${r.id},'type',this.value)">
-        <option value="">${lang==='th'?'-- เลือก --':'-- Select --'}</option>
-        ${ROOM_TYPES.map(rt=>`<option value="${rt}"${r.type===rt?' selected':''}>${rt}</option>`).join('')}
-      </select>
+      ${picker}
       <input type="number" min="1" value="${r.qty}" onchange="updateRoom(${r.id},'qty',this.value)">
       <input type="number" min="0" value="${r.price===''?'':r.price}" placeholder="0" onchange="updateRoom(${r.id},'price',this.value)">
       <button class="del-btn" onclick="removeRoom(${r.id})">×</button>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   calcAll();
 }
 function calcAll(){
@@ -1691,8 +1736,16 @@ function buildQuoteText(d){
   L.push('โทร: '+(d.phone||'-'));
   L.push('');
   (d.rooms||[]).forEach(function(r,i){
-    L.push((i+1)+'. จองห้อง '+(r.type||'-'));
-    L.push('จำนวน '+(r.qty||1)+' ห้อง ราคาห้องละ '+(r.price||0).toLocaleString()+' บาท');
+    var t=r.type||'-';
+    // รายการที่พิมพ์เอง/ของเสริม ไม่ใช่ห้องพัก เลยไม่เขียนว่า "จองห้อง ... กี่ห้อง"
+    var isRoom=ROOM_TYPES.indexOf(t)!==-1 && t.indexOf('เตียงเสริม')===-1;
+    if(isRoom){
+      L.push((i+1)+'. จองห้อง '+t);
+      L.push('จำนวน '+(r.qty||1)+' ห้อง ราคาห้องละ '+(r.price||0).toLocaleString()+' บาท');
+    } else {
+      L.push((i+1)+'. '+t);
+      L.push('จำนวน '+(r.qty||1)+' × '+(r.price||0).toLocaleString()+' บาท');
+    }
   });
   if(d.breakfast!==false)L.push('พร้อมอาหารเช้า');
   L.push('');
