@@ -304,6 +304,7 @@ body{font-family:"Noto Sans Thai","Sarabun",sans-serif;background:var(--body-bg)
 .bk-toolbar .bk-primary{background:var(--brand);color:var(--brand-text);border-color:var(--brand3)}
 .bk-toolbar .bk-danger{border-color:#f5c6c0;color:#c0392b}
 .bk-toolbar .bk-edit{background:var(--brand-light);color:var(--brand-text)}
+.bk-toolbar .bk-send{background:#fff3cd;color:#8b6000;border-color:#ffd77a}
 /* แถบ "รอมัดจำ" ในหน้ารายละเอียดการจอง */
 .bk-pending{display:none;background:#FFF3DA;border-bottom:1.5px solid #E0A93C;padding:10px 12px;flex-shrink:0}
 .bk-pending .bp-txt{font-size:12.5px;color:#8B5A00;font-weight:700;margin-bottom:8px}
@@ -529,6 +530,7 @@ body{font-family:"Noto Sans Thai","Sarabun",sans-serif;background:var(--body-bg)
     <button id="bkQuoteBtn" onclick="printBkQuote()">📨 ใบจอง</button>
     <button class="bk-primary" onclick="printBkVoucher()">📄 ใบยืนยัน</button>
     <button onclick="shareBkImage()">🖼 รูป/แชร์</button>
+    <button class="bk-send" onclick="sendToRoomSchedule(false)">📅 ส่งตารางห้องพัก</button>
     <button class="bk-danger" onclick="deleteBkBooking()">🗑 ลบ</button>
   </div>
   <div class="bk-body" id="bkBody"></div>
@@ -1865,9 +1867,68 @@ async function markDepositPaid(){
     document.getElementById('bkBody').innerHTML=buildVoucherHTML(_bkCurrent);
     await renderHistList();
     showToast('✅ ยืนยันแล้ว — กด 📄 ใบยืนยัน ส่งลูกค้าได้เลย');
+    // 🔗 auto-sync ไปตารางห้องพัก (รอจัดห้อง)
+    sendToRoomSchedule(true).catch(console.warn);
   }catch(e){
     console.error('markDepositPaid:',e);
     showToast('⚠️ อัปเดตไม่สำเร็จ: '+e.message);
+  }
+}
+
+// 🔗 ส่ง booking ไป room_schedule เพื่อให้ไปขึ้นในตารางห้องพัก (รอจัดห้อง)
+// silent=true → ไม่ถาม confirm/ไม่เปิด tab (ใช้กับ auto-sync)
+async function sendToRoomSchedule(silent){
+  if(!_bkCurrent)return;
+  const b=_bkCurrent;
+  if(!b.ci||!b.co){if(!silent)showToast('⚠️ ไม่มีวันเช็คอิน/เอาท์');return;}
+  const totalQty=(b.rooms||[]).reduce((s,r)=>s+(parseInt(r.qty)||0),0)||1;
+  const firstType=(b.rooms&&b.rooms[0]&&b.rooms[0].type)||'';
+  // เช็คว่าเคยส่งไปแล้วหรือยัง
+  try{
+    const check=await fetch(
+      SB_URL+'/rest/v1/room_schedule?source=eq.voucher&external_id=eq.'+encodeURIComponent(b.bookingID),
+      {headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}}
+    ).then(r=>r.json());
+    if(Array.isArray(check)&&check.length>0){
+      if(silent){return;} // auto-sync: ไม่ส่งซ้ำ
+      if(!confirm('⚠️ Booking '+b.bookingID+' เคยส่งไปตารางห้องพักแล้ว ต้องการส่งซ้ำ?'))return;
+    }
+  }catch(e){console.warn('check exists failed',e);}
+  const payload={
+    guest_name:b.name||'(ไม่ระบุชื่อ)',
+    guest_type:totalQty>1?'group':'individual',
+    checkin_date:b.ci,
+    checkout_date:b.co,
+    rooms:[],
+    notes:b.note||'',
+    source:'voucher',
+    external_id:b.bookingID,
+    status:'pending',
+    room_type:firstType||null,
+    extra_info:{
+      no_of_rooms:totalQty,
+      no_of_adults:parseInt(b.adults)||null,
+      no_of_children:parseInt(b.children)||0,
+      phone:b.phone||'',
+      booking_id:b.bookingID,
+      imported_at:new Date().toISOString()
+    }
+  };
+  try{
+    await sbFetch('POST','room_schedule',payload);
+    if(silent){
+      setTimeout(()=>showToast('🔗 ส่งไปตารางห้องพักแล้ว (รอจัดห้อง)'),1200);
+    }else{
+      showToast('✅ ส่งไปตารางห้องพักแล้ว (รอจัดห้อง)');
+      setTimeout(()=>{
+        if(confirm('เปิดตารางห้องพักเพื่อจัดห้องเลยมั้ย?')){
+          window.open('https://tunvakw-boop.github.io/room-schedule/','_blank');
+        }
+      },800);
+    }
+  }catch(e){
+    console.error('sendToRoomSchedule error:',e);
+    if(!silent)showToast('⚠️ ส่งไม่สำเร็จ: '+(e.message||'ตรวจสอบเน็ต'));
   }
 }
 // ใบจองจากประวัติ (เผื่อส่งซ้ำ/ลูกค้าทำหาย)
