@@ -1881,8 +1881,17 @@ async function sendToRoomSchedule(silent){
   if(!_bkCurrent)return;
   const b=_bkCurrent;
   if(!b.ci||!b.co){if(!silent)showToast('⚠️ ไม่มีวันเช็คอิน/เอาท์');return;}
-  const totalQty=(b.rooms||[]).reduce((s,r)=>s+(parseInt(r.qty)||0),0)||1;
-  const firstType=(b.rooms&&b.rooms[0]&&b.rooms[0].type)||'';
+  // แยก: "เตียงเสริม/Extra Bed" → extraBeds · "แชร์เตียง/Share" → ข้าม · อื่น ๆ → ห้องจริง
+  const isExtraBed=t=>/extra\s*bed|เตียงเสริม|เสริมเตียง/i.test(String(t||''))&&!/share|แชร์/i.test(String(t||''));
+  const isShareBed=t=>/share|แชร์/i.test(String(t||''));
+  let totalQty=0,extraBeds=0,firstType='';
+  (b.rooms||[]).forEach(r=>{
+    const qty=parseInt(r.qty)||0;
+    if(isExtraBed(r.type)) extraBeds+=qty;
+    else if(isShareBed(r.type)){/* ข้าม */}
+    else { totalQty+=qty; if(!firstType) firstType=r.type||''; }
+  });
+  if(totalQty<=0) totalQty=1;
   // เช็คว่าเคยส่งไปแล้วหรือยัง
   try{
     const check=await fetch(
@@ -1909,6 +1918,8 @@ async function sendToRoomSchedule(silent){
       no_of_rooms:totalQty,
       no_of_adults:parseInt(b.adults)||null,
       no_of_children:parseInt(b.children)||0,
+      no_of_extra_beds:extraBeds,
+      extra_beds:extraBeds,
       phone:b.phone||'',
       booking_id:b.bookingID,
       imported_at:new Date().toISOString()
