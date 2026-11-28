@@ -1885,11 +1885,16 @@ async function sendToRoomSchedule(silent){
   const isExtraBed=t=>/extra\s*bed|เตียงเสริม|เสริมเตียง/i.test(String(t||''))&&!/share|แชร์/i.test(String(t||''));
   const isShareBed=t=>/share|แชร์/i.test(String(t||''));
   let totalQty=0,extraBeds=0,firstType='';
+  const roomTypesList=[]; // เก็บทุก room type พร้อม qty
   (b.rooms||[]).forEach(r=>{
     const qty=parseInt(r.qty)||0;
     if(isExtraBed(r.type)) extraBeds+=qty;
     else if(isShareBed(r.type)){/* ข้าม */}
-    else { totalQty+=qty; if(!firstType) firstType=r.type||''; }
+    else {
+      totalQty+=qty;
+      if(!firstType) firstType=r.type||'';
+      if(r.type) roomTypesList.push({type:r.type,qty:qty});
+    }
   });
   if(totalQty<=0) totalQty=1;
   // เช็คว่าเคยส่งไปแล้วหรือยัง
@@ -1920,6 +1925,7 @@ async function sendToRoomSchedule(silent){
       no_of_children:parseInt(b.children)||0,
       no_of_extra_beds:extraBeds,
       extra_beds:extraBeds,
+      room_types_list:roomTypesList,
       phone:b.phone||'',
       booking_id:b.bookingID,
       imported_at:new Date().toISOString()
