@@ -1910,7 +1910,8 @@ async function sendToRoomSchedule(silent){
   }catch(e){console.warn('check exists failed',e);}
   const payload={
     guest_name:b.name||'(ไม่ระบุชื่อ)',
-    guest_type:totalQty>1?'group':'individual',
+    guest_type:'individual', // voucher ส่วนใหญ่ = ลูกค้าทั่วไป (สีเขียว) · กรุ๊ปจริงกดแก้ไขทีหลังได้
+
     checkin_date:b.ci,
     checkout_date:b.co,
     rooms:[],
